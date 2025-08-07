@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptShield Test Page</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        h1, h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .form-section {
+            margin-bottom: 40px;
+        }
+        
+        form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s ease;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+        
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        button:hover {
+            background: #45a049;
+            transform: translateY(-1px);
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+        }
+        
+        .info-box h3 {
+            color: #1976d2;
+            margin-bottom: 8px;
+        }
+        
+        .info-box p {
+            color: #1565c0;
+            margin: 0;
+            line-height: 1.5;
+        }
+        
+        .warning-box {
+            background: #fff3e0;
+            border: 1px solid #ffcc02;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+        }
+        
+        .warning-box h3 {
+            color: #f57c00;
+            margin-bottom: 8px;
+        }
+        
+        .warning-box p {
+            color: #ef6c00;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .status {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .status.success {
+            background: #e8f5e8;
+            color: #2e7d2e;
+            border: 1px solid #c3e6c3;
+            display: block;
+        }
+        
+        .status.error {
+            background: #ffeaea;
+            color: #d32f2f;
+            border: 1px solid #ffcdd2;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔒 CryptShield Test Page</h1>
+        <p>This page contains various login and sign-up forms to test the CryptShield extension functionality.</p>
+        
+        <div class="info-box">
+            <h3>📋 How to Test</h3>
+            <p>1. Install the CryptShield extension<br>
+               2. Set a master passphrase in the extension popup<br>
+               3. Try the forms below - CryptShield should automatically detect and encrypt passwords<br>
+               4. Check the extension popup to see detected forms</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-section">
+            <h2>📝 Sign-Up Form</h2>
+            <p>This form simulates a typical user registration process.</p>
+            
+            <form id="signupForm" action="#" method="post">
+                <div class="form-group">
+                    <label for="signup-name">Full Name:</label>
+                    <input type="text" id="signup-name" name="fullName" placeholder="Enter your full name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signup-email">Email Address:</label>
+                    <input type="email" id="signup-email" name="email" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signup-password">Password:</label>
+                    <input type="password" id="signup-password" name="password" placeholder="Create a password" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signup-confirm">Confirm Password:</label>
+                    <input type="password" id="signup-confirm" name="confirmPassword" placeholder="Confirm your password" required>
+                </div>
+                
+                <button type="submit">Create Account</button>
+                <div id="signup-status" class="status"></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-section">
+            <h2>🔑 Login Form</h2>
+            <p>This form simulates a typical user login process.</p>
+            
+            <form id="loginForm" action="#" method="post">
+                <div class="form-group">
+                    <label for="login-email">Email Address:</label>
+                    <input type="email" id="login-email" name="email" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password">Password:</label>
+                    <input type="password" id="login-password" name="password" placeholder="Enter your password" required>
+                </div>
+                
+                <button type="submit">Sign In</button>
+                <div id="login-status" class="status"></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-section">
+            <h2>🔄 Alternative Sign-Up Form</h2>
+            <p>Another sign-up form with different field names and structure.</p>
+            
+            <form id="registerForm" action="#" method="post">
+                <div class="form-group">
+                    <label for="register-username">Username:</label>
+                    <input type="text" id="register-username" name="username" placeholder="Choose a username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-email">Email:</label>
+                    <input type="email" id="register-email" name="user_email" placeholder="Your email address" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-pwd">Create Password:</label>
+                    <input type="password" id="register-pwd" name="user_password" placeholder="Enter a strong password" required>
+                </div>
+                
+                <button type="submit">Register Now</button>
+                <div id="register-status" class="status"></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="warning-box">
+            <h3>⚠️ Testing Notes</h3>
+            <p><strong>This is a test page only.</strong> These forms don't actually submit data anywhere. 
+               They're designed to test CryptShield's form detection and encryption capabilities. 
+               In a real scenario, CryptShield would encrypt passwords before submission to actual servers.</p>
+        </div>
+        
+        <div class="info-box">
+            <h3>🔍 What to Look For</h3>
+            <p>• Green shield icons next to password fields (indicates CryptShield is active)<br>
+               • Notifications showing encryption status<br>
+               • Extension popup showing detected forms count<br>
+               • Console messages (F12 Developer Tools) showing CryptShield activity</p>
+        </div>
+    </div>
+
+    <script>
+        // Simple form handling for demonstration
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const status = document.getElementById('signup-status');
+            const password = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-confirm').value;
+            
+            if (password !== confirm) {
+                status.className = 'status error';
+                status.textContent = 'Passwords do not match!';
+            } else if (password.length < 6) {
+                status.className = 'status error';
+                status.textContent = 'Password must be at least 6 characters!';
+            } else {
+                status.className = 'status success';
+                status.textContent = 'Account created successfully! (Simulated - password encrypted by CryptShield)';
+                console.log('Sign-up form submitted. Password encrypted by CryptShield:', document.getElementById('signup-password').value);
+            }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const status = document.getElementById('login-status');
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            if (!email || !password) {
+                status.className = 'status error';
+                status.textContent = 'Please fill in all fields!';
+            } else {
+                status.className = 'status success';
+                status.textContent = 'Login successful! (Simulated - password processed by CryptShield)';
+                console.log('Login form submitted. Password processed by CryptShield:', password);
+            }
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const status = document.getElementById('register-status');
+            const password = document.getElementById('register-pwd').value;
+            
+            if (password.length < 8) {
+                status.className = 'status error';
+                status.textContent = 'Password must be at least 8 characters!';
+            } else {
+                status.className = 'status success';
+                status.textContent = 'Registration completed! (Simulated - password encrypted by CryptShield)';
+                console.log('Register form submitted. Password encrypted by CryptShield:', password);
+            }
+        });
+
+        // Add some dynamic content to test form detection
+        setTimeout(() => {
+            console.log('CryptShield Test Page: Forms loaded and ready for testing');
+        }, 1000);
+    </script>
+</body>
+</html>
