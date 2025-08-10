@@ -34,6 +34,9 @@ class CryptShieldPopup {
       // Setup event listeners
       this.setupEventListeners();
       
+      // Setup message listener for encryption info
+      this.setupEncryptionListener();
+      
       // Get forms info from current tab
       await this.getFormsInfo();
       
@@ -523,6 +526,89 @@ class CryptShieldPopup {
    */
   hideModal() {
     document.getElementById('modal').style.display = 'none';
+  }
+
+  /**
+   * Setup listener for encryption information from content script
+   */
+  setupEncryptionListener() {
+    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+      if (message.action === 'encryptionPerformed') {
+        this.handleEncryptionInfo(message.data);
+        sendResponse({ received: true });
+      }
+    });
+  }
+
+  /**
+   * Handle encryption information and log to console
+   * @param {Object} encryptionInfo - Encryption information
+   */
+  handleEncryptionInfo(encryptionInfo) {
+    if (encryptionInfo.type === 'signup') {
+      // Log detailed encryption information to popup console
+      console.group('🔐 CryptShield Signup Encryption Verification');
+      console.log('📝 Form Type:', encryptionInfo.type);
+      console.log('🌐 URL:', encryptionInfo.url);
+      console.log('⏰ Timestamp:', encryptionInfo.timestamp);
+      console.log('🔑 Original Password:', encryptionInfo.originalPassword);
+      console.log('📦 Encrypted Data Structure:', encryptionInfo.encryptedData);
+      console.log('🔐 Encrypted Password (Base64):', encryptionInfo.encryptedData.encryptedData);
+      console.log('🧂 Salt (Base64):', encryptionInfo.encryptedData.salt);
+      console.log('🔢 IV (Base64):', encryptionInfo.encryptedData.iv);
+      console.log('🏷️ Algorithm:', encryptionInfo.encryptedData.algorithm);
+      console.log('🔢 Iterations:', encryptionInfo.encryptedData.iterations);
+      console.log('📋 Full JSON String:', JSON.stringify(encryptionInfo.encryptedData, null, 2));
+      console.groupEnd();
+
+      // Show a notification in the popup UI
+      this.showPassphraseStatus(`Password encrypted successfully! Check console for details.`, 'success');
+    } else if (encryptionInfo.type === 'login') {
+      // Log login information
+      console.group('🔓 CryptShield Login Processing');
+      console.log('📝 Form Type:', encryptionInfo.type);
+      console.log('🌐 URL:', encryptionInfo.url);
+      console.log('⏰ Timestamp:', encryptionInfo.timestamp);
+      console.log('🔑 Entered Password:', encryptionInfo.originalPassword);
+      console.log('📝 Note:', encryptionInfo.note || 'Login password captured');
+      console.groupEnd();
+
+      // Show a notification in the popup UI
+      this.showPassphraseStatus(`Login password captured! Check console for details.`, 'success');
+    }
+
+    // Optionally update UI to show recent encryption
+    this.updateEncryptionDisplay(encryptionInfo);
+  }
+
+  /**
+   * Update UI to show recent encryption activity
+   * @param {Object} encryptionInfo - Encryption information
+   */
+  updateEncryptionDisplay(encryptionInfo) {
+    // Add a small indicator to show recent encryption activity
+    const statusDiv = document.getElementById('protectionStatus');
+    if (statusDiv) {
+      statusDiv.textContent = 'Active (Encryption Performed)';
+      statusDiv.className = 'value protection-active';
+      
+      // Reset after 5 seconds
+      setTimeout(() => {
+        statusDiv.textContent = 'Active';
+      }, 5000);
+    }
+
+    // Update forms count to show encryption activity
+    const formsCount = document.getElementById('formsCount');
+    if (formsCount) {
+      const currentText = formsCount.textContent;
+      formsCount.textContent = `${currentText} (✅ Encrypted)`;
+      
+      // Reset after 5 seconds
+      setTimeout(() => {
+        formsCount.textContent = currentText;
+      }, 5000);
+    }
   }
 }
 

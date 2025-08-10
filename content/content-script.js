@@ -172,6 +172,16 @@ class CryptShieldContentScript {
       // Encrypt the password
       const encryptedData = await this.cryptoUtils.encryptPassword(password, passphrase);
       
+      // Console logging for verification
+      console.log('=== CryptShield Signup Encryption ===');
+      console.log('Original Password:', password);
+      console.log('Master Passphrase:', passphrase);
+      console.log('Encrypted Data:', encryptedData);
+      console.log('Encrypted Password (JSON):', JSON.stringify(encryptedData));
+      console.log('Form URL:', window.location.href);
+      console.log('Timestamp:', new Date().toISOString());
+      console.log('=======================================');
+      
       // Replace password field value with encrypted data
       passwordField.value = JSON.stringify(encryptedData);
       
@@ -180,6 +190,15 @@ class CryptShieldContentScript {
       if (confirmField) {
         confirmField.value = JSON.stringify(encryptedData);
       }
+      
+      // Send encryption info to popup for verification
+      this.sendEncryptionInfoToPopup({
+        type: 'signup',
+        originalPassword: password,
+        encryptedData: encryptedData,
+        url: window.location.href,
+        timestamp: new Date().toISOString()
+      });
       
       this.showNotification('Password encrypted successfully', 'success');
       
@@ -209,6 +228,13 @@ class CryptShieldContentScript {
         return;
       }
 
+      // Console logging for login verification
+      console.log('=== CryptShield Login Processing ===');
+      console.log('Entered Password:', enteredPassword);
+      console.log('Form URL:', window.location.href);
+      console.log('Timestamp:', new Date().toISOString());
+      console.log('=====================================');
+
       // For login, we need to intercept the server response to get the encrypted password
       // For now, we'll proceed with normal form submission and handle decryption via background script
       this.showNotification('Processing login...', 'info');
@@ -218,6 +244,15 @@ class CryptShieldContentScript {
         password: enteredPassword,
         timestamp: Date.now(),
         url: window.location.href
+      });
+      
+      // Send login info to popup for verification
+      this.sendEncryptionInfoToPopup({
+        type: 'login',
+        originalPassword: enteredPassword,
+        url: window.location.href,
+        timestamp: new Date().toISOString(),
+        note: 'Login password captured - awaiting server response for decryption'
       });
       
       // Submit the form normally
@@ -387,6 +422,28 @@ class CryptShieldContentScript {
           sendResponse({ error: 'Unknown action' });
       }
     });
+  }
+
+  /**
+   * Send encryption information to popup for verification
+   * @param {Object} encryptionInfo - Information about the encryption
+   */
+  sendEncryptionInfoToPopup(encryptionInfo) {
+    try {
+      // Send message to background script which can forward to popup
+      chrome.runtime.sendMessage({
+        action: 'encryptionPerformed',
+        data: encryptionInfo
+      }, (response) => {
+        if (chrome.runtime.lastError) {
+          console.log('CryptShield: Could not send to popup (popup might be closed)');
+        } else {
+          console.log('CryptShield: Encryption info sent to popup successfully');
+        }
+      });
+    } catch (error) {
+      console.error('CryptShield: Failed to send encryption info to popup:', error);
+    }
   }
 }
 

@@ -88,6 +88,12 @@ class CryptShieldBackground {
         sendResponse({ passphrase });
         break;
         
+      case 'encryptionPerformed':
+        // Forward encryption info to popup if it's open
+        this.forwardToPopup(message);
+        sendResponse({ success: true });
+        break;
+        
       default:
         sendResponse({ error: 'Unknown action' });
     }
@@ -268,6 +274,34 @@ class CryptShieldBackground {
     return new Promise((resolve) => {
       chrome.storage.local.set({ [key]: data }, resolve);
     });
+  }
+
+  /**
+   * Forward message to popup if it's open
+   * @param {Object} message - Message to forward
+   */
+  forwardToPopup(message) {
+    // Try to get all extension views (popup, options page, etc.)
+    const views = chrome.extension.getViews({ type: 'popup' });
+    
+    if (views.length > 0) {
+      // Popup is open, send message directly to popup window
+      views.forEach(view => {
+        if (view.chrome && view.chrome.runtime) {
+          view.postMessage(message, '*');
+        }
+      });
+      console.log('CryptShield: Forwarded encryption info to popup');
+    } else {
+      // Popup is not open, log to background console
+      console.log('=== CryptShield Background: Encryption Performed ===');
+      console.log('Encryption Data:', message.data);
+      console.log('Original Password:', message.data.originalPassword);
+      console.log('Encrypted Data:', message.data.encryptedData);
+      console.log('URL:', message.data.url);
+      console.log('Timestamp:', message.data.timestamp);
+      console.log('===================================================');
+    }
   }
 }
 
